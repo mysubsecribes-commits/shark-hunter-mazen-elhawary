@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#04101e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="لعبة القرش المفترس — العب مباشرة من المتصفح وأوفلاين بدون تحميل، افتح 5 قروش مختلفة وتحدّى أصحابك! تطوير MAZEN ELHAWARY وبرعاية رسمية من NEVORA." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_EG" />
+  <meta property="og:title" content="القرش المفترس 🦈 | العب مباشرة بدون تحميل" />
+  <meta property="og:description" content="العب فوراً من المتصفح وأوفلاين، افتح 5 قروش مختلفة وتحدّى أصحابك على أعلى سكور! تطوير MAZEN ELHAWARY وبرعاية NEVORA." />
+  <meta property="og:image" content="./assets/share-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="القرش المفترس 🦈 | العب مباشرة بدون تحميل" />
+  <meta name="twitter:description" content="العب فوراً من المتصفح وأوفلاين، افتح 5 قروش وتحدّى أصحابك!" />
+  <meta name="twitter:image" content="./assets/share-cover.png" />
+  <title>القرش المفترس 🦈 | برعاية NEVORA</title>
+
+  <link rel="icon" type="image/svg+xml" href="./assets/shark-icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- خط عربي حديث (اختياري أونلاين ويعمل بأمان أوفلاين بالخطوط الافتراضية) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+  <!-- لوحة الرسم الرئيسية -->
+  <canvas id="game" aria-label="ساحة لعبة القرش المفترس"></canvas>
+
+  <!-- واجهة المعلومات أثناء اللعب -->
+  <div id="hud" class="hidden">
+    <div class="hud-group">
+      <div class="hud-box">
+        <div class="score-row">
+          <span class="score-label">النقاط</span>
+          <span id="score" class="score-val">0</span>
+        </div>
+        <div class="sub-score">أعلى رقم: <span id="highscore">0</span> | مستوى <span id="size-lvl">1</span></div>
+      </div>
+      <div id="combo-pill" class="combo-pill hidden">🔥 سلسلة x2</div>
+    </div>
+
+    <div class="hud-box hud-bars">
+      <div class="bar-row">
+        <span class="bar-icon">❤️</span>
+        <div class="bar-bg"><div id="hp-fill" class="bar-fill"></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-icon">⚡</span>
+        <div class="bar-bg"><div id="boost-fill" class="bar-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="كتم أو تشغيل الصوت">🔊</button>
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="إيقاف مؤقت">⏸️</button>
+    </div>
+  </div>
+
+  <!-- شارة الراعي الرسمي الهادئة أثناء اللعب -->
+  <div id="hud-sponsor-tag" class="hud-sponsor-tag hidden">
+    <span>الراعي الرسمي</span>
+    <img src="./assets/nevora-logo.png" alt="NEVORA" />
+  </div>
+
+  <!-- زر السرعة للموبايل -->
+  <button id="mobile-boost" class="hidden" type="button" aria-label="السرعة الخارقة">
+    <span class="boost-bolt">⚡</span>
+    <span>سرعة</span>
+  </button>
+
+  <!-- =========================================================
+       شاشة البداية
+       ========================================================= -->
+  <div id="start-screen" class="overlay">
+    <div class="modal-card">
+
+      <!-- شريط الراعي الرسمي (يفتح نافذة النبذة عن NEVORA) -->
+      <button id="open-sponsor-btn" class="sponsor-banner" type="button">
+        <div class="sponsor-brand">
+          <img src="./assets/nevora-logo.png" alt="NEVORA" class="sponsor-logo" />
+          <div class="sponsor-meta">
+            <span class="sponsor-kicker">الراعي الرسمي للعبة</span>
+            <span class="sponsor-sub">منحة إدارة الأعمال 360</span>
+          </div>
+        </div>
+        <span class="sponsor-info-pill">عن الراعي ℹ️</span>
+      </button>
+
+      <h1 class="game-title">🦈 القرش المفترس</h1>
+      <p class="game-tagline">التهم الأسماك، كوّن سلاسل افتراس، واهرب من الألغام والقناديل!</p>
+
+      <!-- معاينة القرش المختار حالياً -->
+      <div class="hero-shark-stage">
+        <div class="hero-shark-info">
+          <div class="hero-shark-label">قرشك الحالي</div>
+          <div id="hero-shark-name" class="hero-shark-name">القرش الأزرق</div>
+          <div id="hero-shark-perk" class="hero-shark-perk">أداء متوازن للصيادين</div>
+          <button id="open-garage-btn" class="btn-change-shark" type="button">اختر من 5 قروش 🦈</button>
+        </div>
+        <canvas id="hero-preview-canvas" width="220" height="120"></canvas>
+      </div>
+
+      <!-- تبديل نوع التحكم للموبايل -->
+      <div class="control-toggle-row">
+        <span>تحكم الموبايل:</span>
+        <div class="segmented" role="group" aria-label="نمط التحكم">
+          <button type="button" class="seg-btn active" data-control-mode="follow">لمس مباشر</button>
+          <button type="button" class="seg-btn" data-control-mode="joystick">عصا تحكم</button>
+        </div>
+      </div>
+
+      <div class="mini-stats-bar">
+        <span>🏆 أفضل رقم: <strong id="menu-highscore">0</strong></span>
+        <span>🦈 القروش المفتوحة: <strong id="menu-sharks-count">1/5</strong></span>
+      </div>
+
+      <button id="start-btn" class="btn-primary" type="button">ابدأ الصيد الآن 🚀</button>
+
+      <div class="footer-meta">
+        <div class="dev-credit">تطوير: <strong data-dev-name>MAZEN ELHAWARY</strong></div>
+        <div id="offline-status" class="offline-pill hidden">جاهزة للعب أوفلاين من المتصفح بدون تحميل ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       شاشة الإيقاف المؤقت
+       ========================================================= -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="modal-card">
+      <h2 class="modal-title" style="margin-bottom: 12px;">⏸️ اللعبة متوقفة مؤقتاً</h2>
+
+      <div class="control-toggle-row">
+        <span>تحكم الموبايل:</span>
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-control-mode="follow">لمس مباشر</button>
+          <button type="button" class="seg-btn" data-control-mode="joystick">عصا تحكم</button>
+        </div>
+      </div>
+
+      <button id="resume-btn" class="btn-primary" type="button">استكمال الصيد ▶️</button>
+      <div class="btn-row-2">
+        <button id="pause-restart-btn" class="btn-secondary" type="button">إعادة 🔄</button>
+        <button id="pause-menu-btn" class="btn-secondary" type="button">الرئيسية 🏠</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       شاشة النهاية والسكور + تحدي واتساب + رابط الراعي الرسمي
+       ========================================================= -->
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="modal-card">
+      <h2 class="gameover-title">انتهت الرحلة! 💀</h2>
+      <p id="death-reason" class="death-reason">نفدت طاقة القرش في أعماق المحيط.</p>
+      <div id="new-record-badge" class="new-record-badge hidden">🏆 رقم قياسي جديد!</div>
+
+      <div class="score-grid">
+        <div class="score-tile">
+          <div class="score-tile-label">نتيجة الجولة</div>
+          <div id="final-score" class="score-tile-num">0</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-tile-label">أفضل رقم لك</div>
+          <div id="final-high" class="score-tile-num gold">0</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-tile-label">الأسماك المُلتهمة</div>
+          <div id="final-fish" class="score-tile-num" style="font-size: 1.12rem;">0</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-tile-label">المستوى</div>
+          <div id="final-level" class="score-tile-num" style="font-size: 1.12rem;">1</div>
+        </div>
+      </div>
+
+      <!-- رسالة تحدي الأصحاب على واتساب -->
+      <div class="challenge-box">
+        <div id="challenge-headline" class="challenge-title">تحدّى أصحابك على السكور الأعلى!</div>
+        <div id="challenge-unlock-hint" class="challenge-sub">ابعت رابط اللعبة لصاحبك على واتساب وشوف هيقدر يكسر رقمك ولا لأ!</div>
+        <button id="challenge-wa-btn" class="btn-whatsapp" type="button">تحدّى أصحابك على واتساب 📲</button>
+      </div>
+
+      <!-- كارت الراعي الرسمي في شاشة السكور -->
+      <div class="sponsor-score-card">
+        <div class="sponsor-score-top">
+          <img src="./assets/nevora-logo.png" alt="NEVORA" />
+          <div class="sponsor-score-text">
+            <strong>برعاية رسمية من NEVORA</strong><br />
+            منحة إدارة الأعمال 360 العملية — <em>العملي هو اللي بيفرق</em>
+          </div>
+        </div>
+        <a data-sponsor-link href="#" class="btn-sponsor">زيارة صفحة منحة NEVORA ↗</a>
+      </div>
+
+      <button id="restart-btn" class="btn-primary" type="button">العب مرة أخرى 🔄</button>
+      <div class="btn-row-2">
+        <button id="open-garage-gameover-btn" class="btn-secondary" type="button">القروش (5) 🦈</button>
+        <button id="gameover-menu-btn" class="btn-secondary" type="button">الرئيسية 🏠</button>
+      </div>
+
+      <div class="footer-meta">
+        <div class="dev-credit">تطوير: <strong data-dev-name>MAZEN ELHAWARY</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       نافذة اختيار وفتح الـ 5 قروش
+       ========================================================= -->
+  <div id="garage-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="اختر قرشك">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">🦈 جراج القروش (5 قروش)</h2>
+        <button id="close-garage-btn" class="close-btn" type="button" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="garage-hint">
+        شارك اللعبة مع صديق على <strong>واتساب</strong> لفتح قرش جديد بتصميم وقدرات أقوى! كل مشاركة تفتح لك القرش التالي تلقائياً.
+      </div>
+
+      <div id="shark-list" class="shark-list"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       نافذة نبذة عن الراعي الرسمي (NEVORA)
+       ========================================================= -->
+  <div id="sponsor-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="نبذة عن الراعي الرسمي NEVORA">
+    <div class="modal-card sponsor-modal-card">
+      <div class="modal-header">
+        <span style="font-size: 0.85rem; color: #c4b5fd; font-weight: 800;">الراعي الرسمي للعبة</span>
+        <button id="close-sponsor-btn" class="close-btn" type="button" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="sponsor-hero-center">
+        <img src="./assets/nevora-logo.png" alt="NEVORA" />
+        <div><span class="sponsor-badge-pill">منحة Business Management 360</span></div>
+        <h2 class="sponsor-modal-heading">العملي هو اللي بيفرق</h2>
+        <p class="sponsor-modal-tagline">منظومة تطبيقية كاملة لطلاب وخريجي الجامعات</p>
+      </div>
+
+      <div class="sponsor-points">
+        <div class="sponsor-point">
+          <strong>💼 بورتفوليو شغل حقيقي:</strong> 8 محاضرات تطبيقية و5 تكليفات عملية + مشروع تخرج فعلي تقدر تعرضه في الـ CV.
+        </div>
+        <div class="sponsor-point">
+          <strong>🧭 منظومة 360° للأعمال:</strong> الإدارة المالية، الموارد البشرية، التشغيل والعمليات، وأساسيات التسويق في تجربة متكاملة.
+        </div>
+        <div class="sponsor-point">
+          <strong>🎯 منحة بخصم يتجاوز 90%:</strong> مساهمة رمزية بعد القبول (500 ج بدلاً من 5,500 ج) لـ 50 مقعداً فقط.
+        </div>
+      </div>
+
+      <a data-sponsor-link href="#" class="btn-sponsor" style="margin-bottom: 8px;">اكتشف تفاصيل المنحة وسجّل الآن ↗</a>
+      <button id="sponsor-back-btn" type="button" class="btn-secondary">رجوع للعبة 🦈</button>
+    </div>
+  </div>
+
+  <!-- إشعارات خفيفة -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- تحميل الموديولات بالترتيب (يعمل محلياً وأونلاين وأوفلاين بدون أخطاء CORS) -->
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/sharks.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/ui.js"></script>
+</body>
+</html>
